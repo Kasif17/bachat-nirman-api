@@ -39,6 +39,18 @@ Production:
 NODE_ENV=production npm start
 ```
 
+## Optional keep-alive health check
+
+In Render, set `BACKEND_URL` to the deployed service's public base URL (for
+example, `https://your-service.onrender.com`). In production, the server then
+requests its `/health` endpoint every 10 minutes. Leave `BACKEND_URL` unset to
+disable the helper.
+
+This helper does not guarantee that a hosting provider will keep a free
+instance awake. Render's Free web services spin down after 15 minutes without
+inbound traffic; use a paid compute instance when the service must remain
+always on.
+
 ## Signup flow
 
 1. `POST /api/auth/signup/email/request-otp`
