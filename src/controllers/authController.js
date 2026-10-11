@@ -82,21 +82,46 @@ function publicUser(user) {
 
 // ── Email OTP (unchanged) ────────────────────────────────────────────────────
 
+
 export async function requestEmailOtp(req, res) {
-  const { email } = parse(requestEmailSchema, req.body);
+  try {
+    const { email } = parse(requestEmailSchema, req.body);
 
-  const existing = await User.findOne({ email });
-  if (existing) {
-    return res.status(409).json({ success: false, message: "Email is already registered" });
+    const existing = await User.findOne({ email });
+
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: "Email is already registered",
+      });
+    }
+
+    await issueOtp({
+      target: email,
+      purpose: "email_signup",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Email OTP sent",
+    });
+  } catch (err) {
+    console.error("requestEmailOtp error:", err);
+
+    if (err?.name === "ZodError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid request data",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to send email OTP",
+    });
   }
-
-  issueOtp({ target: email, purpose: "email_signup" }).then(()=>{
-    console.log("OTP SEND")
-  }).catch((err)=>{
-    console.log("Error while sending otp",err)
-  });
-  res.json({ success: true, message: "Email OTP sent" });
 }
+
 
 export async function verifyEmailOtp(req, res) {
   const { email, otp } = parse(verifyEmailSchema, req.body);
