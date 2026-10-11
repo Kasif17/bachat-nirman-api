@@ -90,7 +90,11 @@ export async function requestEmailOtp(req, res) {
     return res.status(409).json({ success: false, message: "Email is already registered" });
   }
 
-  await issueOtp({ target: email, purpose: "email_signup" });
+  issueOtp({ target: email, purpose: "email_signup" }).then(()=>{
+    console.log("OTP SEND")
+  }).catch((err)=>{
+    console.log("Error while sending otp",err)
+  });
   res.json({ success: true, message: "Email OTP sent" });
 }
 
