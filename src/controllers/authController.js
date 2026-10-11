@@ -106,16 +106,17 @@ export async function requestEmailOtp(req, res) {
       message: "Email OTP sent",
     });
   } catch (err) {
-    console.error("requestEmailOtp error:", err);
+    // Log only a fixed event and status; provider errors may contain sensitive data.
+    console.error("requestEmailOtp failed", { statusCode: err?.statusCode || 500 });
 
-    if (err?.name === "ZodError") {
-      return res.status(400).json({
+    if (err?.statusCode === 400 || err?.statusCode === 429) {
+      return res.status(err.statusCode).json({
         success: false,
-        message: "Invalid request data",
+        message: err.message,
       });
     }
 
-    return res.status(500).json({
+    return res.status(err?.statusCode === 502 ? 502 : 500).json({
       success: false,
       message: "Unable to send email OTP",
     });

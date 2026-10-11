@@ -25,7 +25,11 @@ Production-oriented Node.js + Express + MongoDB authentication backend.
 1. Install Node.js 20+.
 2. Create MongoDB database locally or use MongoDB Atlas.
 3. Copy `.env.example` to `.env`.
-4. Fill MongoDB, SMTP and Twilio credentials.
+4. Fill MongoDB, Firebase, and Brevo settings. For email OTP, set
+   `BREVO_API_KEY` and a Brevo-verified `BREVO_SENDER_EMAIL`; optionally set
+   `BREVO_SENDER_NAME` (defaults to `Bachat Nirman`). SMTP settings are not
+   required for the active OTP flow. They remain available for future
+   Nodemailer use but are not called by the current email OTP implementation.
 5. Run:
 
 ```bash
@@ -109,7 +113,9 @@ Contractor-only route:
 
 - Do not commit `.env`.
 - Use HTTPS in production.
-- Use a real transactional SMTP provider and a compliant SMS provider.
+- Email OTP uses Brevo's HTTPS transactional email API. Keep the Brevo key and
+  verified sender configured in Render's environment settings; never commit
+  credentials. Nodemailer SMTP variables are optional and unused by this flow.
 - Add Redis-backed rate limiting for multiple server instances.
 - Add audit logs, account lockout / abuse detection, monitoring and alerts before launch.
 - Consider a dedicated identity provider if the application grows substantially.

@@ -14,12 +14,16 @@ const schema = z.object({
   JWT_ACCESS_EXPIRES: z.string().default("15m"),
   JWT_REFRESH_EXPIRES: z.string().default("7d"),
 
-  SMTP_HOST: z.string().min(1),
+  // Retained for the dormant Nodemailer SMTP path; not required by the active OTP flow.
+  SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z.string().transform(v => v === "true").default("false"),
-  SMTP_USER: z.string().min(1),
-  SMTP_PASS: z.string().min(1),
-  MAIL_FROM: z.string().min(1),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
+  BREVO_API_KEY: z.string().min(1),
+  BREVO_SENDER_EMAIL: z.string().email(),
+  BREVO_SENDER_NAME: z.string().min(1).default("Bachat Nirman"),
 
   FIREBASE_PROJECT_ID: z.string().min(1),
   FIREBASE_CLIENT_EMAIL: z.string().email(),
