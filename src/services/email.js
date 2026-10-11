@@ -20,4 +20,6 @@ export async function sendEmailOtp(email, otp) {
     html: `<p>Your Bachat Nirman verification OTP is <strong>${otp}</strong>.</p>
            <p>It expires in ${env.OTP_EXPIRES_MINUTES} minutes. Do not share this OTP.</p>`
   });
+  // Log only the delivery stage; never include the recipient or OTP.
+  console.info("Email OTP accepted by SMTP server");
 }
